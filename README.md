@@ -5,9 +5,9 @@
 
 ## برنامه‌ریز تمرین کورونیکس
 
-برنامه‌های هفتگی جداگانه بسازید، حرکات کلیستنیکس و بدنسازی را ترکیب کنید و هنگام تمرین ست‌ها و زمان استراحت را ثبت کنید. برنامه‌ها و سابقه روی گوشی ذخیره می‌شوند. از بخش تنظیمات می‌توانید نسخهٔ پشتیبان JSON بگیرید.
+برنامه‌های هفتگی جداگانه بسازید، حرکات کلیستنیکس، بدنسازی، کششی، هوازی و گرم‌کردن را ترکیب کنید و هنگام تمرین ست‌ها و زمان استراحت را ثبت کنید. برنامه‌ها و سابقه روی گوشی ذخیره می‌شوند. از بخش تنظیمات می‌توانید نسخهٔ پشتیبان JSON بگیرید.
 
-این مخزن شامل کد برنامه و راهنمای متنی ۶۱۵ حرکت است. برای دریافت تصاویر تمرین باید منبع تصاویر خودتان را تنظیم کنید.
+این مخزن شامل کد برنامه و راهنمای متنی ۶۴۵ حرکت است. برای دریافت تصاویر تمرین باید منبع تصاویر خودتان را تنظیم کنید.
 
 ## Build
 
@@ -29,7 +29,7 @@ The default build has no media server. Plans, exercise descriptions, timers and 
 
     gradle :app:assembleDebug -PKURONYX_MEDIA_URL=https://example.org/exercises/
 
-The URL is embedded in the resulting app. Never supply secrets. Supply your own permitted media matching the relative paths, lengths and hashes in [files.txt](app/src/main/assets/files.txt). Update the inventory and the byte sizes in banks.js together if replacing files. For the AI prompt, serve catalog.json and gym/catalog.json under the same directory with an exercises array containing id and name for each exercise.
+The URL is embedded in the resulting app. Never supply secrets. Supply your own permitted media matching the relative paths, lengths and hashes in [files.txt](app/src/main/assets/files.txt). Update the inventory and the byte sizes in banks.js and movement.js together if replacing files. For the AI prompt, serve catalog.json, gym/catalog.json and movement.json under the same directory with an exercises array containing id and name for each exercise.
 
 ## Credits
 

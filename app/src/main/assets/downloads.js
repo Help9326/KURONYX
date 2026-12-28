@@ -9,7 +9,7 @@ function scopeIds(scope){
   let slots=scope==='plan'?P().week.flat().concat(S()?.items||[]):P().week[day]
   return [...new Set(slots.map(x=>x.id))]
  }
- return db.filter(e=>scope==='all'||(scope==='gym')===!!e.equipment).map(e=>e.id)
+ return db.filter(e=>scope==='all'||scope===e.bank).map(e=>e.id)
 }
 function levelLabel(e){return e.equipment||'سطح '+fa(e.level)}
 function media(e,big=false){
@@ -36,9 +36,9 @@ function requestFiles(scope,remove=false){
  if(transferStatus().active)return msg('ابتدا دانلود جاری را تمام یا متوقف کن.')
  const ids=scopeIds(scope),batch=remove?ids.filter(i=>cached.has(i)):missing(ids)
  if(!batch.length)return
- const label=scope.startsWith('one:')?dict.get(batch[0]).name:({plan:'برنامهٔ فعال',day:'تمرین روز',gym:'بدنسازی',cal:'کلیستنیکس',all:'هر دو بانک'})[scope]
+ const label=scope.startsWith('one:')?dict.get(batch[0]).name:({plan:'برنامهٔ فعال',day:'تمرین روز',gym:'بدنسازی',cal:'کلیستنیکس',...kinds,all:'همهٔ بانک‌ها'})[scope]
  const confirmText=remove?'حذف از گوشی':'دانلود'
- const content='<h3>'+confirmText+' · '+esc(label)+'</h3><p>'+fa(batch.length)+' تصویر، '+sizeOf(batch)+'</p><p class="mut">'+(remove?'تصاویر این بانک از گوشی پاک می‌شوند. برنامه‌ها و سابقه باقی می‌مانند.':'فقط تصویرهایی که روی گوشی نیستند از منبع تصاویر دریافت می‌شوند. بعد از دریافت، آفلاین در دسترس‌اند.')+'</p>'
+ const content='<h3>'+confirmText+' · '+esc(label)+'</h3><p>'+fa(batch.length)+' تصویر، '+sizeOf(batch)+'</p><p class="mut">'+(remove?'تصاویر این بانک از گوشی پاک می‌شوند. برنامه‌ها و سابقه باقی می‌مانند.':'فقط تصویرهایی که روی گوشی نیستند از منبع هر بانک دریافت می‌شوند. بعد از دریافت، آفلاین در دسترس‌اند.')+'</p>'
  const restore=pop.open?pop.innerHTML:null,finish=()=>{if(restore){pop.innerHTML=restore;pop.scrollTop=0}else closePop()}
  openPop(content+b(confirmText,'','primary','')+b('انصراف','','soft'))
  const buttons=pop.querySelectorAll('button')
@@ -86,12 +86,12 @@ let downloadOrigin='home'
 function downloads(){
  downloadOrigin=page
  page='downloads'
- show(head('دانلود تصاویر')+'<div class="fileStatus">'+progressBar()+'</div><div id="packages"></div><small>نام و راهنمای حرکت‌ها همیشه روی گوشی است. تماشای یوتیوب به اینترنت نیاز دارد.</small><p class="mut">گیف‌های بدنسازی و بخشی از کلیستنیکس · ExerciseDB / AscendAPI</p>')
+ show(head('دانلود تصاویر')+'<div class="fileStatus">'+progressBar()+'</div><div id="packages"></div><small>هر فایل فقط در بانک اصلی خودش شمرده می‌شود. نام و راهنمای حرکت‌ها همیشه روی گوشی است. تماشای یوتیوب به اینترنت نیاز دارد.</small><p class="mut">گیف‌های جدید و بدنسازی و بخشی از کلیستنیکس · ExerciseDB / AscendAPI</p>')
  renderPackages()
  if(downloadError)paintStatus(downloadError)
 }
 function renderPackages(){
- $('#packages').innerHTML=[['plan','برنامهٔ فعال'],['gym','بدنسازی'],['cal','کلیستنیکس']].map(([key,title])=>{
+ $('#packages').innerHTML=[['plan','برنامهٔ فعال'],...Object.entries(kinds)].map(([key,title])=>{
   const all=scopeIds(key),left=missing(all),saved=all.filter(id=>cached.has(id))
   return '<section class="pack"><div class="spread"><h3>'+title+'</h3><small>'+fa(all.length)+' حرکت</small></div>'+
    (key==='plan'?'<div class="break mut">'+esc(P().name)+'</div>':'')+

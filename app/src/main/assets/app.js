@@ -84,13 +84,13 @@ function move(i,k){let a=draft.week[day];if(a[i+k]){[a[i+k],a[i]]=[a[i],a[i+k]];
 function commit(){if(!validCycle(draft))return msg('تعداد هفته ۱ تا ۵۲ و افزایش هر هفته ۰ تا ۶۰ باشد');if(draft.duration>1&&!draft.since)draft.since=Date.now();if(!draft.name.trim())return msg('نام برنامه را بنویس');if(ed<0)state.plans.push(draft);else state.plans[ed]=draft;state.active=ed<0?state.plans.length-1:ed;save();D.refresh?.();page='home';home()}
 function choose(){pickMode=true;query=group=lv=bankType=gearFilter='';starred=offlineOnly=false;page='bank';bank()}
 function bank(){
- const types=db.filter(e=>!bankType||!!e.equipment===(bankType==='gym'))
+ const types=db.filter(e=>inBank(e,bankType))
  const options=arr=>[...new Set(arr)].map(x=>'<option>'+esc(x)+'</option>').join('')
- const selected=bankType==='gym'
+ const selected=bankType&&bankType!=='cal'
  show((pickMode?head('انتخاب حرکت'):'<header><h1>حرکات</h1>'+b('دانلودها','downloads()','blue','download')+'</header>')+
  '<div class="filter"><input type="search" value="'+esc(query)+'" oninput="query=this.value;filterList()" placeholder="جست‌وجوی حرکت، عضله یا وسیله">'+
- '<div class="row"><select aria-label="بانک" id="type" onchange="bankType=this.value;group=gearFilter=lv=&quot;&quot;;bank()"><option value="">هر دو بانک</option><option value="cal">کلیستنیکس</option><option value="gym">بدنسازی</option></select><select id="group" aria-label="گروه" onchange="group=this.value;filterList()"><option value="">همهٔ گروه‌ها</option>'+options(types.map(e=>e.group))+'</select></div>'+
- '<div class="row">'+(selected?'<select id="gear" aria-label="وسیله" onchange="gearFilter=this.value;filterList()"><option value="">همهٔ وسایل</option>'+options(types.map(e=>e.equipment))+'</select>':bankType?'<select id="level" aria-label="سطح" onchange="lv=this.value;filterList()"><option value="">همهٔ سطح‌ها</option>'+[1,2,3,4,5].map(x=>'<option value="'+x+'">سطح '+fa(x)+'</option>').join('')+'</select>':'<small class="grow" id="resultCount"></small>')+
+ '<div class="row"><select aria-label="بانک" id="type" onchange="bankType=this.value;group=gearFilter=lv=&quot;&quot;;bank()"><option value="">همهٔ بانک‌ها</option><option value="cal">کلیستنیکس</option><option value="gym">بدنسازی</option><option value="stretch">کششی</option><option value="cardio">هوازی</option><option value="mob">تحرک و گرم‌کردن</option></select><select id="group" aria-label="گروه" onchange="group=this.value;filterList()"><option value="">همهٔ گروه‌ها</option>'+options(types.map(e=>e.group))+'</select></div>'+
+ '<div class="row">'+(selected?'<select id="gear" aria-label="وسیله" onchange="gearFilter=this.value;filterList()"><option value="">همهٔ وسایل</option>'+options(types.map(gearOf))+'</select>':bankType?'<select id="level" aria-label="سطح" onchange="lv=this.value;filterList()"><option value="">همهٔ سطح‌ها</option>'+[1,2,3,4,5].map(x=>'<option value="'+x+'">سطح '+fa(x)+'</option>').join('')+'</select>':'<small class="grow" id="resultCount"></small>')+
  b('ذخیره‌شده','offlineOnly=!offlineOnly;bank()',offlineOnly?'on':'mut')+b('محبوب‌ها','starred=!starred;bank()',starred?'on':'mut','star')+'</div></div><div class="fileStatus"></div><section id="results"></section>','',!pickMode)
  $('#group').value=group;$('#type').value=bankType
  if($('#level'))$('#level').value=lv
@@ -100,14 +100,14 @@ function bank(){
 function filterList(){
  observer.disconnect()
  const norm=s=>s.toLowerCase().replace(/[ ‌-]/g,'').replaceAll('ي','ی').replaceAll('ك','ک')
- const filtered=db.filter(e=>(!offlineOnly||cached.has(e.id))&&(!bankType||!!e.equipment===(bankType==='gym'))&&(!starred||prefs.favorites.includes(e.id))&&(!group||group===e.group)&&(!gearFilter||gearFilter===e.equipment)&&(!lv||lv==e.level)&&norm(e.name+e.en+e.target+(e.equipment||'')+e.id).includes(norm(query)))
+ const filtered=db.filter(e=>(!offlineOnly||cached.has(e.id))&&(inBank(e,bankType))&&(!starred||prefs.favorites.includes(e.id))&&(!group||group===e.group)&&(!gearFilter||gearFilter===gearOf(e))&&(!lv||lv==e.level)&&norm(e.name+e.en+e.target+kinds[e.bank]+(kinds[e.also]||"")+(e.equipment||'')+e.id).includes(norm(query)))
  if($('#resultCount'))$('#resultCount').textContent=fa(filtered.length)+' حرکت'
  $('#results').innerHTML=filtered.map(e=>row(e,'detail('+db.indexOf(e)+')',levelLabel(e))).join('')||'<p>حرکتی پیدا نشد. فیلترها را تغییر بده.</p>'
  observe();scrollTo(0,0)
 }
 function addFrom(i){if(!pickMode){let d=page==='home'?day:today();editing(state.active,d);}configure(i,-1)}
 function configure(i,j){
- let e=db[i],x=draft.week[day][j]||ex(e.id,3,/hold|hang|plank|wall-sit|stretch|balance/.test(e.id)?30:10,/hold|hang|plank|wall-sit|stretch|balance/.test(e.id)?'seconds':'reps',prefs.rest)
+ let e=db[i],x=draft.week[day][j]||(e.seconds||e.also==='stretch'||e.group==='هوازی'?ex(e.id,1,e.seconds||30,'seconds',prefs.rest):null)||ex(e.id,3,/hold|hang|plank|wall-sit|stretch|balance/.test(e.id)?30:10,/hold|hang|plank|wall-sit|stretch|balance/.test(e.id)?'seconds':'reps',prefs.rest)
  openPop('<h3>'+e.name+'</h3><div class="row"><label>ست<input id="sets" inputmode="numeric" value="'+x.sets+'"></label><label>مقدار هر ست<input id="val" inputmode="numeric" value="'+x.value+'"></label></div><div class="seg units">'+['تکرار','ثانیه'].map((t,k)=>b(t,'setUnit('+k+')',x.unit===(k?'seconds':'reps')?'picked':'')).join('')+'</div><select hidden id="unit"><option value="reps">تکرار</option><option value="seconds">ثانیه</option></select><label>استراحت پس از ست (ثانیه)<input id="rest" inputmode="numeric" value="'+x.rest+'"></label><button class="more" onclick="let a=this.nextElementSibling;a.hidden=!a.hidden;this.textContent=a.hidden?&quot;گزینه‌های بیشتر ＋&quot;:&quot;بستن گزینه‌ها −&quot;">گزینه‌های بیشتر ＋</button><div hidden><label>هدف متفاوت هر ست، با ویرگول (اختیاری)<input id="targets" value="'+(x.targets||[]).join(',')+'"></label><label>یادداشت<input id="memo" value="'+esc(x.note||'')+'"></label><label>گروه سوپرست یا مدار (نام یکسان برای حرکات متوالی)<input id="pair" value="'+esc(x.group||'')+'"></label></div><p class="danger" id="err"></p>'+b('تأیید','put('+i+','+j+')','primary')+cancel());$('#unit').value=x.unit
 }
 function setUnit(k){$('#unit').selectedIndex=k;pop.querySelectorAll('.units button').forEach((el,i)=>el.classList.toggle('picked',i===k))}
@@ -150,8 +150,8 @@ week دقیقاً هفت آرایه از شنبه تا جمعه به ترتیب 
 ${db.map(e=>e.id+' | '+e.en+' | '+(e.equipment||e.level)).join('\n')}`
 function shortPrompt(){
  const base=D.mediaBase?.()
- const refs=base?base+'catalog.json\n'+base+'gym/catalog.json':db.map(e=>e.id+' '+e.en).join('\n')
- return promptText.split('هر شناسه با نام')[0]+' فقط از شناسه‌های فهرست زیر استفاده کن. اگر لینک در دسترس نبود فایل را درخواست کن.\n'+refs
+ const refs=base?base+'catalog.json\n'+base+'gym/catalog.json\n'+base+'movement.json':db.map(e=>e.id+' '+e.en).join('\n')
+ return promptText.split('هر شناسه با نام')[0]+' فقط از شناسه‌های فهرست زیر استفاده کن. برای حرکات با پیشوند move- واحد seconds باشد. اگر لینک در دسترس نبود فایل را درخواست کن.\n'+refs
 }
 function promptBox(){openPop('<header><h3>ساخت برنامه با هوش مصنوعی</h3>'+ic('x','closePop()')+'</header><p>پرامپت را در گفت‌وگو با هوش مصنوعی بفرست و به سؤال‌ها پاسخ بده. سپس کد JSON را کپی کن و در «ورود برنامه» بچسبان.</p>'+b('کپی پرامپت','D.copy(shortPrompt());closePop()','primary','copy')+b('ورود برنامه',"nav('transfer')",'soft'))}
 function exportOne(i){let data=json(pack(state.plans[i]));openPop('<h3>خروجی برنامه</h3><textarea readonly dir="ltr" id="out"></textarea>'+b('ذخیرهٔ فایل JSON',"D.write(document.getElementById('out').value,'KURONYX-plan');closePop()",'primary','download')+b('کپی متن',"D.copy(document.getElementById('out').value);closePop()",'soft','copy')+cancel());$('#out').value=data}
