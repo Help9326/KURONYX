@@ -2,7 +2,7 @@ plugins { id 'com.android.application' version '9.1.0' }
 android {
  namespace 'ir.setnama.training'
  compileSdk 36
- defaultConfig { applicationId 'ir.setnama.training'; minSdk 26; targetSdk 36; versionCode 13; versionName '2.9' }
+ defaultConfig { applicationId 'ir.setnama.training'; minSdk 26; targetSdk 36; versionCode 14; versionName '2.10' }
  androidResources { noCompress += ['mp4','gif','webp'] }
 }
 

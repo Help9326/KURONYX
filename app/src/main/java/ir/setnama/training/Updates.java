@@ -6,7 +6,7 @@ import java.net.*;
 import java.util.regex.*;
 
 final class Updates {
-    static final String SITE = "https://help9326.github.io/KURONYX/";
+    static final String SITE = "https://kuronyx.ir/";
     static final Pattern RELEASE = Pattern.compile(
         "href=\"https://github[.]com/Help9326/KURONYX/releases/download/v([0-9]{1,6}(?:[.][0-9]{1,6}){1,2})/KURONYX-\\1-release[.]apk\"",
         Pattern.CASE_INSENSITIVE);
