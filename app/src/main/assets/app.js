@@ -105,7 +105,7 @@ function bank(){
  const types=db.filter(e=>inBank(e,bankType))
  const options=arr=>[...new Set(arr)].map(x=>'<option>'+esc(x)+'</option>').join('')
  const selected=bankType&&bankType!=='cal'
- show((pickMode?head('انتخاب حرکت'):'<header><h1>حرکات</h1>'+b('دانلودها','downloads()','blue','download')+'</header>')+
+ show((pickMode?head('انتخاب حرکت'):'<header><h1>حرکات</h1>'+(D.mediaBase?.()?b('دانلودها','downloads()','blue','download'):'')+'</header>')+
  '<div class="filter"><input type="search" value="'+esc(query)+'" oninput="query=this.value;filterList()" placeholder="جست‌وجوی حرکت، عضله یا وسیله">'+
  '<div class="row"><select aria-label="بانک" id="type" onchange="bankType=this.value;group=gearFilter=lv=&quot;&quot;;bank()"><option value="">همهٔ بانک‌ها</option><option value="cal">کلیستنیکس</option><option value="gym">بدنسازی</option><option value="stretch">کششی</option><option value="cardio">هوازی</option><option value="mob">تحرک و گرم‌کردن</option></select><select id="group" aria-label="گروه" onchange="group=this.value;filterList()"><option value="">همهٔ گروه‌ها</option>'+options(types.map(e=>e.group))+'</select></div>'+
  '<div class="row">'+(selected?'<select id="gear" aria-label="وسیله" onchange="gearFilter=this.value;filterList()"><option value="">همهٔ وسایل</option>'+options(types.map(gearOf))+'</select>':bankType?'<select id="level" aria-label="سطح" onchange="lv=this.value;filterList()"><option value="">همهٔ سطح‌ها</option>'+[1,2,3,4,5].map(x=>'<option value="'+x+'">سطح '+fa(x)+'</option>').join('')+'</select>':'<small class="grow" id="resultCount"></small>')+
@@ -167,8 +167,7 @@ times شامل هفت رشته به ترتیب روزهاست. برای ساعت
 week دقیقاً هفت آرایه از شنبه تا جمعه به ترتیب است. روز استراحت آرایه خالی است. id را عیناً از فهرست بردار. sets تعداد ست ۱ تا ۱۰۰، value مقدار هر ست، unit فقط reps برای تکرار و seconds برای زمان بر حسب ثانیه، rest ثانیه استراحت پس از ست است. اعداد صحیح با رقم لاتین باشند. برای حرکات ثابت از seconds استفاده کن. هر شناسه با نام و سطح یا وسیله:
 ${db.map(e=>e.id+' | '+e.en+' | '+(e.equipment||e.level)).join('\n')}`
 function shortPrompt(){
- const base=D.mediaBase?.()
- const refs=base?base+'catalog.json\n'+base+'gym/catalog.json\n'+base+'movement.json':db.map(e=>e.id+' '+e.en).join('\n')
+ const refs='https://help9326.github.io/KURONYX/exercises.json'
  return promptText.split('هر شناسه با نام')[0]+' فقط از شناسه‌های فهرست زیر استفاده کن. برای حرکات با پیشوند move- واحد seconds باشد. اگر لینک در دسترس نبود فایل را درخواست کن.\n'+refs
 }
 function promptBox(){openPop('<header><h3>ساخت برنامه با هوش مصنوعی</h3>'+ic('x','closePop()')+'</header><p>پرامپت را در گفت‌وگو با هوش مصنوعی بفرست و به سؤال‌ها پاسخ بده. سپس کد JSON را کپی کن و در «ورود برنامه» بچسبان.</p>'+b('کپی پرامپت','D.copy(shortPrompt());closePop()','primary','copy')+b('ورود برنامه',"nav('transfer')",'soft'))}
