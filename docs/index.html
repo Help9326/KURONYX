@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>کورونیکس | دانلود برنامه تمرین اندروید KURONYX</title>
+<meta name="description" content="برنامهٔ تمرین هفتگی بساز، ست‌ها و زمان استراحتت را ثبت کن و پیشرفتت را ببین. دانلود رایگان کورونیکس برای اندروید.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="site.css">
+<header>
+<img src="logo.webp" width="157" height="52" alt="KURONYX">
+<a href="https://github.com/Help9326/KURONYX" dir="ltr">GitHub ↗</a>
+</header>
+<main>
+<section>
+<b>کورونیکس برای اندروید</b>
+<h1>تمرین این هفته رو<br><em>خودت بچین.</em></h1>
+<p>از بین ۶۴۵ حرکت، برنامهٔ روزهای تمرینت رو بساز. توی باشگاه یا خونه، هر ست رو ثبت کن، با تایمر استراحت کن و رکوردهات رو ببین.</p>
+<a class="download" href="https://github.com/Help9326/KURONYX/releases/download/v2.4/KURONYX-2.4-release.apk">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M3 16v4h18v-4"/></svg>
+دانلود رایگان برای اندروید</a>
+<small>نسخهٔ ۲.۴ ‌ · ‌ ۲٫۴ مگابایت ‌ · ‌ اندروید ۸ به بالا</small>
+<aside>نسخهٔ عمومی شامل راهنمای متنی حرکت‌هاست. دانلود گیف تمرین‌ها در این نسخه فعال نیست.</aside>
+</section>
+<figure aria-label="پیش‌نمایش محیط اپ">
+<div class="art"><div class="sun"></div>
+<div class="phone"><img id="screen" src="home390.png" alt="برنامه روزانه"></div>
+<img class="kuro" src="start.webp" alt="">
+</div>
+<figcaption>
+<button aria-pressed="true" data-src="home390.png">برنامهٔ روز</button>
+<button aria-pressed="false" data-src="timer390.png">تایمر</button>
+<button aria-pressed="false" data-src="qastats.png">پیشرفت</button>
+</figcaption>
+</figure>
+</main>
+<footer><span>رایگان و بدون نیاز به ساخت حساب</span><a href="https://github.com/Help9326/KURONYX/releases/tag/v2.4">فایل‌ها و جزئیات نسخه ↖</a></footer>
+<script>
+const preview=document.querySelector('#screen')
+const controls=document.querySelectorAll('button')
+controls.forEach(btn=>btn.onclick=()=>{
+  preview.src=btn.dataset.src
+  preview.alt=btn.textContent
+  controls.forEach(item=>item.setAttribute('aria-pressed',String(item===btn)))
+})
+</script>
+</html>
