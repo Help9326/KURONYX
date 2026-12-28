@@ -41,3 +41,6 @@ if ! git diff --quiet -- docs/index.html; then
   git commit -m "Point Pages download at $tag" -- docs/index.html
   git push origin main
 fi
+
+# Keep the original URL available for apps that reject redirects.
+bash scripts/publish-site.sh

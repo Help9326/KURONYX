@@ -45,3 +45,5 @@ The app checks the download link on the GitHub Pages landing page when resumed, 
 For each stable release, increment versionCode and versionName in Gradle and scripts/assemble.sh, update the version label in extra.js, publish and verify the signed APK, then update docs/index.html. Keep the link format `https://github.com/Help9326/KURONYX/releases/download/vX.Y/KURONYX-X.Y-release.apk` (an optional third numeric component is supported). Keep this Pages address available if adding another domain.
 
 For each new version, push the reviewed source to main, then run `bash scripts/release.sh /path/to/public-builds /path/to/notes.md` with gh authenticated and Android build tools on PATH. Supply the verified debug and release APKs and SHA256SUMS.txt. The script publishes both APKs, checks the public download against the signed file and updates Pages. Verify the live page after deployment.
+
+The official site is https://kuronyx.ir/. The release script syncs docs to Help9326/kuronyx-site. For site-only updates run `bash scripts/publish-site.sh` after pushing main. Keep the original Pages URL online for installed versions.
