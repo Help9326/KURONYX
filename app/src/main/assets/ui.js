@@ -43,8 +43,67 @@ function sessionInfo(pos){
  let x=P().history.slice().reverse()[pos]
  openPop('<header><b>'+date(x.date)+'</b>'+ic('x','closePop()')+'</header>'+x.logs.map(l=>'<div class="spread box">'+esc(dict.get(l.id).name)+'<b>'+fa(l.value)+' '+unit(l)+'</b></div>').join(''))
 }
-function heroArt(a){
+// Pick a matching activity, keeping the same illustration throughout the day.
+function poseFor(e){
+ const n=e.en.toLowerCase(), gear=e.equipment, family=e.also||e.bank
+ if(family==='stretch'||family==='mob'){
+  if(/quad|ankle/.test(n))return 'quad'
+  if(/lateral|twist|spine/.test(n))return 'bend'
+  if(/hamstring|calf|inchworm/.test(n))return 'hamstring'
+  if(/frog|butterfly|piriformis|glute/.test(n))return 'butterfly'
+  if(/hip|lunge|greatest|squat/.test(n))return 'hip'
+  return 'shoulder'
+ }
+ if(family==='cardio'||/jump rope|shadow box|punch/.test(n)){
+  if(/skater|side hop/.test(n))return 'skate'
+  if(/rope|skip/.test(n))return 'rope'
+  if(/box(ing)? punch|shadow|punch|jab/.test(n))return 'box'
+  if(/star|jack/.test(n))return 'jack'
+  if(/jump|burpee|hop/.test(n))return 'jump'
+  if(/run|knee|sprint/.test(n))return 'run'
+  return ['run','skate','box','rope']
+ }
+ if(/side plank/.test(n))return 'sideplank'
+ if(/plank|mountain climber|rollout/.test(n))return 'plank'
+ if(/l-sit|l sit|compression/.test(n))return 'lsit'
+ if(/pull[ -]?up|chin[ -]?up|hang|muscle[ -]?up|lever/.test(n))return 'pullup'
+ if(/push[ -]?up|dip|planche/.test(n))return 'pushup'
+ if(/crunch|sit[ -]?up|bicycle|russian twist|hollow/.test(n))return 'bicycle'
+ if(gear==='کش')return 'band'
+ if(/kettlebell/.test(n))return /squat/.test(n)?'goblet':'swing'
+ if(/dumbbell/.test(n)){
+  if(/squat/.test(n))return 'goblet'
+  if(/lunge|step|split/.test(n))return 'lunge'
+  if(/raise|fly/.test(n))return 'lateral'
+  if(/row|deadlift|pull/.test(n))return 'row'
+  if(/curl/.test(n))return 'curl'
+  return 'press'
+ }
+ if(/deadlift|good morning/.test(n))return 'deadlift'
+ if(/squat|lunge/.test(n))return /barbell|smith/.test(n)?'barbell':'squat'
+ if(/jump|burpee/.test(n))return 'jump'
+ if(/handstand|balance|pike/.test(n))return ['lsit','plank']
+ if(family==='cal')return ['squat','pushup','sideplank','plank']
+ if(/row|pulldown/.test(n))return 'row'
+ if(/curl/.test(n))return 'curl'
+ if(/press/.test(n))return 'press'
+ return null
+}
+function heroArt(a,dt){
  if(!a.length)return 'sleep'
+ const scores=new Map()
+ for(const x of a){
+  const e=dict.get(x.id),match=e&&poseFor(e)
+  if(!match)continue
+  const options=[].concat(match)
+  for(const key of options)scores.set(key,(scores.get(key)||0)+(x.sets||1)/options.length)
+ }
+ if(scores.size){
+  const peak=Math.max(...scores.values())
+  const choices=[...scores.keys()].filter(k=>scores.get(k)>=peak*.65)
+  const date=Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate())/86400000
+  return 'poses/'+choices[date%choices.length]
+ }
  const t=Number(minutes(circuits(a)).replace(/[۰-۹]/g,c=>c.charCodeAt(0)&15))
  return t>=45?'heavy':t<=15?'light':'start'
 }

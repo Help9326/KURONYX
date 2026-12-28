@@ -74,7 +74,7 @@ function home(){
  const hero=`<section class="hero"><div><strong>تمرین ${label}${p.times[day]?' · '+p.times[day]:''}</strong>
  <h1>${esc(heading)}</h1>
  ${a.length?`<div class="duration">${icons.dumbbell} ${fa(a.length)} حرکت <span></span>${icons.clock} حدود ${minutes(circuits(a))} دقیقه</div>`:'<small>تمرینی برای این روز نداری</small>'}
- ${s?'':action}</div><img alt="" src="${heroArt(a)}.webp"></section>`
+ ${s?'':action}</div><img alt="" src="${heroArt(a,dt)}.webp"></section>`
  const resume=s?`<div class="resume"><div class="grow">تمرین نیمه‌کارهٔ ${days[s.day]}<small class="block">${dict.get(s.items[s.i].id).name} · ست ${fa(s.n)}</small></div>${b('ادامهٔ تمرین',"nav('run')",'primary','play')}</div>`:''
  const current=`<section class="spread chosen"><span>برنامهٔ فعال</span><b class="grow"><span class="planName">${esc(p.name)}</span>${p.duration>1?'<small class="block">هفتهٔ '+fa(phase(p)+1)+' از '+fa(p.duration)+'</small>':''}</b>${b('تغییر برنامه',"nav('plans')",'change','repeat-2')}</section>`
  const list=a.map(x=>{
