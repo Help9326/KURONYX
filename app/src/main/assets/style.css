@@ -87,7 +87,7 @@ progress{accent-color:#c28700;height:9px;width:100%;display:block;margin:11px 0}
 .bank .item small{max-width:28%}
 
 #intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;background:radial-gradient(ellipse at 50% 45%,#fff0c1,white 75%);z-index:100;transition:opacity .2s}
-#intro img:first-child{width:min(92vw,490px,90vh)}
+#intro img:first-child{width:min(82vw,390px,44vh);aspect-ratio:2/3;object-fit:contain}
 #intro img+img{width:min(49vw,238px,46vh)}
 #intro.out{opacity:0;pointer-events:none}
 .hero{min-height:clamp(197px,55vw,290px);align-items:flex-start;padding-top:16px;overflow:hidden}
