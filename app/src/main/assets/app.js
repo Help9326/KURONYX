@@ -44,6 +44,23 @@ function minutes(a){
  for(const x of a)for(let n=1;n<=x.sets;n++)seconds+=goal(x,n)*(x.unit==='seconds'?1:3)+x.rest
  return fa(Math.max(1,Math.round((seconds-a[a.length-1].rest)/60)))
 }
+function updateResult(version,manual){
+ if(version==='error'){if(manual)msg('بررسی نسخه انجام نشد. اتصال اینترنت رو بررسی کن.');return}
+ if(manual && !version)msg('آخرین نسخه رو داری.')
+ if(manual && version)openPop('<h3>نسخهٔ '+esc(version)+' آماده‌ست</h3>'+b('دریافت از سایت','closePop();D.openSite()','primary')+b('بعداً','closePop();deferUpdate()','soft'))
+ renderUpdate()
+}
+function renderUpdate(){
+ const box=$('#updateNotice')
+ if(!box)return
+ const v=D.newVersion?.()
+ box.innerHTML=v
+ ? '<div class="releaseNotice"><strong>نسخهٔ '+esc(v)+' اومده</strong>'+b('دریافت از سایت','D.openSite()')+b('بعداً','deferUpdate()')+'</div>':''
+}
+function deferUpdate(){
+ D.deferVersion()
+ renderUpdate()
+}
 function home(){
  page='home'
  const p=P(),a=weekTargets(p,day),s=p.session,dt=calendarDate(day)
@@ -64,8 +81,9 @@ function home(){
   const e=dict.get(x.id)
   return b(media(e)+'<span class="grow">'+e.name+'<small class="block">'+fa(x.sets)+' ست × '+(x.targets?.length?x.targets.map(fa).join('، '):fa(x.value))+' '+unit(x)+'</small></span>','detail('+db.indexOf(e)+')','item movement')
  }).join('')
- show(`<header class="mast"><img src="logo.webp" alt="KURONYX"><button aria-label="تنظیمات" onclick="nav('settings')">${icons.settings}</button></header>`+calendar(p,dt)+resume+hero+current+'<div class="fileStatus"></div><div id="planLink">'+planLink()+'</div>'+
+ show(`<header class="mast"><img src="logo.webp" alt="KURONYX"><button aria-label="تنظیمات" onclick="nav('settings')">${icons.settings}</button></header><div id="updateNotice" role="status"></div>`+calendar(p,dt)+resume+hero+current+'<div class="fileStatus"></div><div id="planLink">'+planLink()+'</div>'+
  `<div class="spread"><h3>حرکات ${label}</h3>${b('ویرایش',editFn,'modify','pencil')}</div>`+(list||'<div class="empty">برای برنامه‌ریزی این روز، ویرایش را بزن.</div>'),'',true)
+ renderUpdate()
 }
 function switchPlan(i){state.active=i;save();D.refresh?.();nav('home')}
 function plans(){

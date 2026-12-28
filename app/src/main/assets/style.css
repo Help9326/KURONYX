@@ -148,3 +148,5 @@ body>#downDot{position:fixed;top:3px;left:48%;z-index:5}
 @media(max-height:575px){.stats .victory .win{height:14vh}.stats .box{display:none}.stats .seg button{min-height:36px}}
 .hero img[src="light.webp"]{max-height:88%}
 @media(max-height:650px){.stats .box{display:none}.stats .victory{min-height:0}.stats .summaryPanel{min-height:0}.stats:has(.seg button:first-child.picked) .box{display:flex}}
+
+.releaseNotice{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#fff2ca;border-radius:16px;padding:6px 10px;margin:6px 0;font-size:13px}.releaseNotice strong{flex:1}.releaseNotice button{background:transparent;color:#272218;font-size:13px;padding:6px;min-height:44px;width:auto}.releaseNotice button:first-of-type{font-weight:800;text-decoration:underline}

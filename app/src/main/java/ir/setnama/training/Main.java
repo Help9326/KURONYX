@@ -54,9 +54,24 @@ public class Main extends Activity {
   w.loadUrl("file:///android_asset/index.html");
  }
  public void onBackPressed(){js("back()");}
- protected void onResume(){super.onResume();if(w!=null){w.onResume();js("window.tick && tick()");}}
+ SharedPreferences updatePrefs(){
+  try{return getSharedPreferences("updates-"+getPackageManager().getPackageInfo(getPackageName(),0).versionName,0);}
+  catch(android.content.pm.PackageManager.NameNotFoundException e){throw new IllegalStateException(e);}
+ }
+ final Updates updates=new Updates();
+ protected void onResume(){super.onResume();updates.check(this,false);if(w!=null){w.onResume();js("window.tick && tick()");}}
  protected void onPause(){w.onPause();super.onPause();}
  public class Bridge{
+  @JavascriptInterface public String newVersion(){SharedPreferences prefs=updatePrefs();
+   String v=prefs.getString("available","");
+   return prefs.getLong("later"+v,0)>System.currentTimeMillis()?"":v;
+  }
+  @JavascriptInterface public void deferVersion(){updatePrefs().edit().putLong("later"+newVersion(),System.currentTimeMillis()+86400000L).apply();}
+  @JavascriptInterface public void checkVersion(){runOnUiThread(()->updates.check(Main.this,true));}
+  @JavascriptInterface public void openSite(){runOnUiThread(()->{
+   try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(Updates.SITE)));}
+   catch(ActivityNotFoundException e){toast("مرورگر پیدا نشد");}
+  });}
   @JavascriptInterface public String mediaBase(){return BuildConfig.MEDIA_URL;}
   @JavascriptInterface public String localMedia(){
    synchronized(files.ready){return String.join(",",files.ready);}
